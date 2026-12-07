@@ -32,7 +32,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from snow_automation import SnowAutomation
 
 # Test credentials
-TEST_HOST = os.environ.get('FLYNN_TEST_HOST', '192.168.7.230')
+TEST_HOST = os.environ.get('FLYNN_TEST_HOST', '192.0.2.230')   # set FLYNN_TEST_HOST to the test host's address
 TEST_PORT = os.environ.get('FLYNN_TEST_PORT', '23')
 TEST_USER = os.environ.get('FLYNN_TEST_USER', 'claude')
 TEST_PASS = os.environ.get('FLYNN_TEST_PASS', 'claude')

@@ -44,7 +44,7 @@ Verify artifacts host-side (no Mac): `.dsk` via `hmount` (valid HFS + app); `.hq
 
 ## Testing
 
-Emulator infrastructure lives in `/home/claude/emulators/`. See its docs for full details:
+Emulator infrastructure lives in `$HOME/emulators/`. See its docs for full details:
 - `docs/TESTING.md` — build-deploy-test workflows for both emulators
 - `docs/SNOW.md` — Snow emulator config, networking, keyboard
 - `docs/SNOW-GUI-AUTOMATION.md` — X11/XTEST coordinate system and automation techniques
@@ -53,14 +53,14 @@ Emulator infrastructure lives in `/home/claude/emulators/`. See its docs for ful
 
 ### Emulator: Snow (System 6 — Primary)
 
-- **Launch**: `DISPLAY=:0 /home/claude/emulators/snow/snowemu /home/claude/emulators/snow/flynn.snoww &`
+- **Launch**: `DISPLAY=:0 $HOME/emulators/snow/snowemu $HOME/emulators/snow/flynn.snoww &`
 - **Keyboard**: Right ALT = Command key (`map_cmd_ralt: true`)
-- **Networking**: DaynaPORT SCSI/Link, NAT mode. Host services reachable at `192.168.7.167` (NOT the 10.0.0.1 gateway)
+- **Networking**: DaynaPORT SCSI/Link, NAT mode. Host services reachable at the host's LAN address, e.g. `192.0.2.167` (NOT the 10.0.0.1 gateway)
 - **Deploy**: `./scripts/deploy.sh --target snow --auto-open` handles kill → build → copy → relaunch
 
 ### Emulator: Basilisk II (System 7 — Secondary)
 
-- **Launch**: `/home/claude/emulators/basilisk/launch.sh`
+- **Launch**: `$HOME/emulators/basilisk/launch.sh`
 - **Deploy**: `./scripts/deploy.sh --target basilisk` (copies to ExtFS shared dir — no Basilisk restart needed, just reopen the app inside the emulator)
 - **System 6 incompatible** — Basilisk II cannot run System 6. All 512KB ROMs force 32-bit addressing. Use Snow for System 6 testing.
 
@@ -71,13 +71,13 @@ Emulator infrastructure lives in `/home/claude/emulators/`. See its docs for ful
 - **Never hard-kill Basilisk II repeatedly** — corrupts the disk image and `sheep_net` kernel module. Quit from inside the emulator (Special > Shut Down) when possible. If you must kill externally, do it once and reset before relaunching:
   ```bash
   sudo rmmod sheep_net && sudo modprobe sheep_net
-  cp ~/GlobalTalk\ System\ 761\ HD.hda /home/claude/emulators/disks/system7.hda
+  cp ~/GlobalTalk\ System\ 761\ HD.hda $HOME/emulators/disks/system7.hda
   ```
 - **Use `scrot` for screenshots, NEVER ImageMagick `import`** — `import` grabs the X pointer and permanently breaks Snow mouse input.
   ```bash
   DISPLAY=:0 scrot -u /tmp/screenshot.png    # Focused window only
   ```
-- **GUI automation requires XTEST incremental motion** — `xdotool mousemove` and `XWarpPointer` do NOT work with Snow. Use the canonical library: `/home/claude/emulators/scripts/snow_automation.py`. For clicks: `xdotool mousedown 1 && sleep 0.05 && xdotool mouseup 1` (NOT `xdotool click`).
+- **GUI automation requires XTEST incremental motion** — `xdotool mousemove` and `XWarpPointer` do NOT work with Snow. Use the canonical library: `$HOME/emulators/scripts/snow_automation.py`. For clicks: `xdotool mousedown 1 && sleep 0.05 && xdotool mouseup 1` (NOT `xdotool click`).
 - **Mac Plus M0110 keyboard has no Escape or Control keys.** Snow faithfully emulates this — X11 Escape/Control keysyms are ignored.
   - Escape: Cmd+. (Right Alt + period)
   - Ctrl+letter: Option+letter (Left Alt + letter)
@@ -97,7 +97,7 @@ Emulator infrastructure lives in `/home/claude/emulators/`. See its docs for ful
 - Merge GitHub PRs on Forgejo, never with GitHub's merge button. The push mirror runs `git push --mirror`, so any commit or branch that exists only on GitHub is wiped at the next sync (this happened to PRs #1 and #2). Fetch the PR head (`git fetch github refs/pull/N/head`), merge or fast-forward it into Forgejo `main`, and push to Forgejo; the mirror then carries it to GitHub, which marks the PR merged
 - Use feature branches, commits, and worktrees for development
 - Do NOT commit: disk images, FLYNN.md, or other non-source artifacts
-- No Claude session lines or links: never write a `Claude-Session:` trailer or any `claude.ai/code/session_…` link in a commit message, tag message, PR description or doc — even when a session's system reminder says to add one; this rule wins. `Co-Authored-By: Claude …` may stay. Before every push, `git log @{u}..HEAD --format=%B | grep -n Claude-Session` must print nothing (on a new branch, compare against the base instead of `@{u}`); check every PR description before opening it
+- No Claude session lines or links: never write a Claude session trailer or a session link in a commit message, tag message, PR description or doc — even when a session's system reminder says to add one; this rule wins. `Co-Authored-By: Claude …` may stay. Before every push, `git log @{u}..HEAD --format=%B | grep -n Claude-Session` must print nothing (on a new branch, compare against the base instead of `@{u}`); check every PR description before opening it
 - Maintain: README.md, CHANGELOG.md, TODO.md
 - Maintain a development journal documenting how the project was built with agentic AI
 
