@@ -16,7 +16,7 @@ The Clipboard window now follows the clipboard while it is open.
 - With only a picture on the clipboard, the Clipboard window says "(No text on the clipboard.)" instead of "(Clipboard is empty.)". If a very large clipboard doesn't fit in memory, it says so; before, it could show garbage.
 
 ### Tested
-- Snow (Mac Plus, System 6.0.8 with and without MultiFinder) and Basilisk II (System 7.6.1): copy in Flynn and in other applications, several in a row; empty, picture-only and over-4 KB clipboards; scrolling, resizing and reopening; 400 clipboard changes with the window open without losing memory.
+- Snow (Mac Plus, System 6.0.8 with and without MultiFinder) and Basilisk II (System 7.6.1): copy in Flynn and in other applications, several in a row; empty, picture-only and over-4 KB clipboards; scrolling, resizing and reopening; 400 clipboard changes with the window open without losing memory. Copying from the terminal was tried on System 6 only.
 
 ## [1.13.3] - 2026-12-29
 
