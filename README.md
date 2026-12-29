@@ -33,10 +33,10 @@ Pre-built binaries are available on the [Releases](https://github.com/ecliptik/f
 
 | Edition | Description | Memory | Download |
 |---------|-------------|--------|----------|
-| **Flynn** | All features — 4 sessions, 256-color themes, scrollback | ~1024KB | [.dsk](https://github.com/ecliptik/flynn/releases/download/v1.13.2/Flynn-1.13.2.dsk) · [.hqx](https://github.com/ecliptik/flynn/releases/download/v1.13.2/Flynn-1.13.2.hqx) · [.sit](https://github.com/ecliptik/flynn/releases/download/v1.13.2/Flynn-1.13.2.sit) |
-| **Flynn Lite** | Core features — 1 session, favorites, monochrome | ~340KB | [.dsk](https://github.com/ecliptik/flynn/releases/download/v1.13.2/Flynn-Lite-1.13.2.dsk) · [.hqx](https://github.com/ecliptik/flynn/releases/download/v1.13.2/Flynn-Lite-1.13.2.hqx) · [.sit](https://github.com/ecliptik/flynn/releases/download/v1.13.2/Flynn-Lite-1.13.2.sit) |
-| **Flynn Minimal** | Only essentials — 1 session, smallest footprint | ~256KB | [.dsk](https://github.com/ecliptik/flynn/releases/download/v1.13.2/Flynn-Minimal-1.13.2.dsk) · [.hqx](https://github.com/ecliptik/flynn/releases/download/v1.13.2/Flynn-Minimal-1.13.2.hqx) · [.sit](https://github.com/ecliptik/flynn/releases/download/v1.13.2/Flynn-Minimal-1.13.2.sit) |
-| **Flynn 512Ke** | Minimal plus Finger for the Macintosh 512Ke over LocalTalk — no MacTCP or INIT needed | ~266KB | [.dsk](https://github.com/ecliptik/flynn/releases/download/v1.13.2/Flynn-512Ke-1.13.2.dsk) · [.hqx](https://github.com/ecliptik/flynn/releases/download/v1.13.2/Flynn-512Ke-1.13.2.hqx) · [.sit](https://github.com/ecliptik/flynn/releases/download/v1.13.2/Flynn-512Ke-1.13.2.sit) |
+| **Flynn** | All features — 4 sessions, 256-color themes, scrollback | ~1024KB | [.dsk](https://github.com/ecliptik/flynn/releases/download/v1.13.3/Flynn-1.13.3.dsk) · [.hqx](https://github.com/ecliptik/flynn/releases/download/v1.13.3/Flynn-1.13.3.hqx) · [.sit](https://github.com/ecliptik/flynn/releases/download/v1.13.3/Flynn-1.13.3.sit) |
+| **Flynn Lite** | Core features — 1 session, favorites, monochrome | ~340KB | [.dsk](https://github.com/ecliptik/flynn/releases/download/v1.13.3/Flynn-Lite-1.13.3.dsk) · [.hqx](https://github.com/ecliptik/flynn/releases/download/v1.13.3/Flynn-Lite-1.13.3.hqx) · [.sit](https://github.com/ecliptik/flynn/releases/download/v1.13.3/Flynn-Lite-1.13.3.sit) |
+| **Flynn Minimal** | Only essentials — 1 session, smallest footprint | ~256KB | [.dsk](https://github.com/ecliptik/flynn/releases/download/v1.13.3/Flynn-Minimal-1.13.3.dsk) · [.hqx](https://github.com/ecliptik/flynn/releases/download/v1.13.3/Flynn-Minimal-1.13.3.hqx) · [.sit](https://github.com/ecliptik/flynn/releases/download/v1.13.3/Flynn-Minimal-1.13.3.sit) |
+| **Flynn 512Ke** | Minimal plus Finger for the Macintosh 512Ke over LocalTalk — no MacTCP or INIT needed | ~266KB | [.dsk](https://github.com/ecliptik/flynn/releases/download/v1.13.3/Flynn-512Ke-1.13.3.dsk) · [.hqx](https://github.com/ecliptik/flynn/releases/download/v1.13.3/Flynn-512Ke-1.13.3.hqx) · [.sit](https://github.com/ecliptik/flynn/releases/download/v1.13.3/Flynn-512Ke-1.13.3.sit) |
 
 Each edition is available as `.dsk` (800K floppy image), `.hqx` (BinHex archive), or `.sit` (StuffIt 1.5.1 archive). See [docs/BUILD.md](docs/BUILD.md) for custom builds.
 
@@ -194,12 +194,15 @@ Uses [Snow](https://snowemu.com/) emulator (v1.3.1) with a Mac Plus ROM and Syst
 - **[Claude Code](https://claude.ai/code)** by [Anthropic](https://www.anthropic.com/)
 - **[Retro68](https://github.com/autc04/Retro68)** by Wolfgang Thaller
 - **[Snow](https://snowemu.com/)** emulator
-- **[wallops](https://github.com/jcs/wallops)** by joshua stein — MacTCP wrapper (`tcp.c`/`tcp.h`), DNS resolution (`dnr.c`/`dnr.h`), utility functions (`util.c`/`util.h`), and `MacTCP.h` are used directly from this project. ISC license.
-- **[subtext](https://github.com/jcs/subtext)** by joshua stein — The Telnet IAC protocol implementation (`telnet.c`/`telnet.h`) served as the reference for Flynn's client-side telnet engine. ISC license.
+- **[wallops](https://jcs.org/wallops)** by joshua stein — MacTCP wrapper (`tcp.c`/`tcp.h`), utility functions (`sysutil.c`/`sysutil.h`) and `MacTCP.h`. ISC license.
+- **[subtext](https://jcs.org/subtext)** by joshua stein — Flynn's client-side telnet engine (`telnet.c`/`telnet.h`) is adapted from its Telnet implementation. ISC license.
+- **University of Illinois Board of Trustees** — TCP networking code (`tcp.c`/`tcp.h`, 1990-1992)
 
 ## License
 
 ISC License. See [LICENSE](LICENSE) for full details.
+
+Flynn contains code from other projects. Their copyright and license notices are in [THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES), which also comes with every download.
 
 ---
 

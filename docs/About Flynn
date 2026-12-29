@@ -1,7 +1,7 @@
 =====================================================
 Flynn
 Telnet and Finger Client for Macintosh
-Version 1.13.2
+Version 1.13.3
 =====================================================
 
 
@@ -536,14 +536,23 @@ This project incorporates code from two open-source
 classic Macintosh applications by joshua stein:
 
   wallops - IRC client for classic Macintosh
-  MacTCP wrapper, DNS resolution, and utility
-  functions are used directly from this project.
+  The MacTCP wrapper and utility functions come
+  from this project.
 
   subtext - BBS server for classic Macintosh
-  The Telnet protocol implementation served as the
-  reference for Flynn's client-side telnet engine.
+  Flynn's client-side telnet engine is adapted from
+  its Telnet protocol implementation.
 
 Both projects are released under the ISC license.
+Copyright (c) 2020-2026 joshua stein.
+
+The MacTCP wrapper also contains code that is
+copyright (c) 1990-1992 by the University of
+Illinois Board of Trustees.
+
+The complete copyright and license notices are in
+the file "Third-Party Notices" that comes with
+Flynn.
 
 
 License

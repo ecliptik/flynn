@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2024-2026 Flynn contributors
+ * Copyright (c) 2021 joshua stein <jcs@jcs.org>
  * Based on telnet.c from subtext by joshua stein <jcs@jcs.org>
  *
  * Permission to use, copy, modify, and distribute this software for any

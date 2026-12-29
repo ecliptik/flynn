@@ -363,9 +363,23 @@ with open('$BUILD_DIR/Flynn.bin', 'r+b') as f:
     f.write(bytes(hdr))
 "
 
+# Third-party copyright and license notices: in every download, no exceptions
+NOTICES_SRC="$SCRIPT_DIR/THIRD-PARTY-NOTICES"
+NOTICES_OUT="$BUILD_DIR/Third-Party Notices"
+if [ ! -s "$NOTICES_SRC" ]; then
+    echo "Error: $NOTICES_SRC is missing; the downloads must include it"
+    exit 1
+fi
+tr '\n' '\r' < "$NOTICES_SRC" > "$NOTICES_OUT"
+
 # Generate BinHex (.hqx) archive if macutils is available
 if command -v binhex >/dev/null 2>&1; then
-    binhex "$BUILD_DIR/Flynn.bin" > "$BUILD_DIR/Flynn.hqx"
+    # A .hqx holds one file, so the third-party notices go in front of the
+    # BinHex data as plain text. Decoders skip everything before the
+    # "(This file must be converted with BinHex 4.0)" line; macutils words
+    # that line differently, so it's set to the standard text.
+    { cat "$NOTICES_SRC"; echo; binhex "$BUILD_DIR/Flynn.bin" |
+        sed '1,5s/^(This file must be converted.*/(This file must be converted with BinHex 4.0)/'; } > "$BUILD_DIR/Flynn.hqx"
     echo "BinHex archive created: Flynn.hqx"
 else
     echo "Note: Install macutils for BinHex output: sudo apt install macutils"
@@ -386,6 +400,8 @@ if [ -f "$BUILD_DIR/Flynn.dsk" ]; then
         hcopy -r "$ABOUT_OUT" ":About Flynn"
         hattrib -t ttro -c ttxt ":About Flynn"
     fi
+    hcopy -r "$NOTICES_OUT" ":Third-Party Notices"
+    hattrib -t ttro -c ttxt ":Third-Party Notices"
     humount
 fi
 
@@ -400,8 +416,10 @@ if [ -x "$SIT_BIN" ] && [ -f "$MACBIN_SPLIT" ]; then
         cp "$ABOUT_OUT" "$STAGE/About Flynn"
         python3 "$MACBIN_SPLIT" make-info "$STAGE/About Flynn" ttro ttxt
     fi
+    cp "$NOTICES_OUT" "$STAGE/Third-Party Notices"
+    python3 "$MACBIN_SPLIT" make-info "$STAGE/Third-Party Notices" ttro ttxt
     rm -f "$BUILD_DIR/Flynn.sit"
-    if (cd "$STAGE" && "$SIT_BIN" -o "$BUILD_DIR/Flynn.sit" Flynn "About Flynn" >/dev/null); then
+    if (cd "$STAGE" && "$SIT_BIN" -o "$BUILD_DIR/Flynn.sit" Flynn "About Flynn" "Third-Party Notices" >/dev/null); then
         echo "Stuffit archive created: Flynn.sit"
     else
         echo "Warning: sit failed, skipping .sit artifact"

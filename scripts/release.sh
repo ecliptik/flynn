@@ -49,6 +49,27 @@ collect_artifacts() {
     done
 }
 
+# Every download must carry the third-party notices; stop the release if one doesn't
+check_notices() {
+    local f tmp ok bad=0
+    tmp=$(mktemp -d)
+    tr '\n' '\r' < "$SCRIPT_DIR/THIRD-PARTY-NOTICES" > "$tmp/want"
+    for f in "${RELEASE_FILES[@]}"; do
+        rm -rf "$tmp/got" "$tmp/x"; mkdir "$tmp/x"; ok=1
+        case "$f" in
+            *.dsk) hmount "$f" >/dev/null && hcopy -r ":Third-Party Notices" "$tmp/got"; humount >/dev/null
+                   cmp -s "$tmp/want" "$tmp/got" || ok=0 ;;
+            *.sit) (cd "$tmp/x" && macunpack -3 "$f" >/dev/null 2>&1) || true
+                   find "$tmp/x" -type f -exec cmp -s "$tmp/want" {} \; -print | grep -q . || ok=0 ;;
+            *.hqx) head -c "$(stat -c %s "$tmp/want")" "$f" | tr '\n' '\r' | cmp -s - "$tmp/want" || ok=0 ;;
+        esac
+        [ $ok = 1 ] || { echo "Error: $(basename "$f") doesn't contain the third-party notices"; bad=1; }
+    done
+    rm -rf "$tmp"
+    [ $bad = 0 ] && echo "  Third-party notices: in all ${#RELEASE_FILES[@]} files"
+    return $bad
+}
+
 # Create a release on Forgejo
 release_forgejo() {
     local tag="$1"
@@ -263,6 +284,7 @@ do_release() {
     else
         echo "  Artifacts: ${#RELEASE_FILES[@]} files"
         for f in "${RELEASE_FILES[@]}"; do echo "    $(basename "$f")"; done
+        check_notices
     fi
 
     # Append preset descriptions to release body
