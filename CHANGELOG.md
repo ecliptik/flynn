@@ -7,6 +7,15 @@ All notable changes to this project will be documented in this file.
 ### Fixed
 - An open Clipboard window now shows the new contents after Copy, after Show Clipboard, and when Flynn comes back to the front after another application copied something. It used to keep showing whatever was on the clipboard when the window was first opened, until you closed and reopened it.
 
+## [1.13.3] - 2026-12-29
+
+License notices only; Flynn works the same as in 1.13.2.
+
+### Fixed
+- The complete copyright and license notices are back in `src/sysutil.c` and `src/sysutil.h`, which contain code from wallops by joshua stein. They were left out by mistake. `src/telnet.c` and `src/telnet.h`, adapted from subtext, now carry his copyright line too.
+- A new file, `THIRD-PARTY-NOTICES`, holds the notices for all code from other projects. It comes with every download: as "Third-Party Notices" on the disk image and in the StuffIt archive, and as plain text at the top of the BinHex file. The About window and the About text point to it.
+- `scripts/release.sh` checks every download for the notices and stops if one is missing.
+
 ## [1.13.2] - 2026-10-22
 
 ### Added

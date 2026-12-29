@@ -227,7 +227,7 @@ resource 'DITL' (129, "Connect") {
 
 /* About dialog */
 resource 'DLOG' (130, "About Flynn") {
-	{70, 100, 240, 400},
+	{70, 100, 276, 400},
 	dBoxProc,
 	invisible,
 	noGoAway,
@@ -240,7 +240,7 @@ resource 'DLOG' (130, "About Flynn") {
 resource 'DITL' (130, "About Flynn") {
 	{
 		/* 1: OK button */
-		{138, 115, 158, 185},
+		{174, 115, 194, 185},
 		Button { enabled, "OK" };
 
 		/* 2: Icon */
@@ -249,7 +249,7 @@ resource 'DITL' (130, "About Flynn") {
 
 		/* 3: App name + version */
 		{10, 55, 30, 280},
-		StaticText { disabled, "Flynn 1.13.2" };
+		StaticText { disabled, "Flynn 1.13.3" };
 
 		/* 4: Machine type (set at runtime) */
 		{33, 55, 49, 280},
@@ -268,8 +268,13 @@ resource 'DITL' (130, "About Flynn") {
 		StaticText { disabled, "https://github.com/ecliptik/flynn" };
 
 		/* 8: Default button outline (UserItem) */
-		{134, 111, 162, 189},
+		{170, 111, 198, 189},
 		UserItem { disabled };
+
+		/* 9: Third-party code */
+		{126, 15, 158, 290},
+		StaticText { disabled, "Includes code by joshua stein and others. "
+			"See Third-Party Notices." };
 	}
 };
 
