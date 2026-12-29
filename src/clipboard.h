@@ -20,8 +20,12 @@ void do_select_all(void);
 void do_show_clipboard(void);
 
 /* Show the current scrap in the Clipboard window if it is open and
- * the scrap changed (after Copy, and on resume from another app) */
+ * the scrap changed (called every pass of the event loop) */
 void clipboard_window_refresh(void);
+
+/* The scrap was replaced while we were suspended: reload it on the
+ * next refresh even if scrapCount looks unchanged */
+void clipboard_scrap_replaced(void);
 
 /* Clipboard window event handlers (called from main event loop) */
 WindowPtr clipboard_window_ptr(void);
@@ -35,6 +39,7 @@ void clipboard_window_grow(WindowPtr win, Point where);
 #define do_select_all() ((void)0)
 #define do_show_clipboard()              ((void)0)
 #define clipboard_window_refresh()       ((void)0)
+#define clipboard_scrap_replaced()       ((void)0)
 #define clipboard_window_ptr()           ((WindowPtr)0L)
 #define clipboard_window_update(w)       ((void)0)
 #define clipboard_window_close()         ((void)0)

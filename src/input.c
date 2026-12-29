@@ -421,5 +421,7 @@ track_selection_drag(Session *s)
 	}
 
 	term_ui_sel_finalize();
+	/* Keep it if Cmd+C comes before the next idle event */
+	term_ui_save_state(&s->ui);
 }
 #endif /* FLYNN_CLIPBOARD */

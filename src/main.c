@@ -723,6 +723,8 @@ main_event_loop(void)
 		else
 			wait_ticks = session_any_connected() ? 1L : 10L;
 		had_data = 0;
+		if (!g_suspended)
+			clipboard_window_refresh();
 		WaitNextEvent(everyEvent, &event, wait_ticks, 0L);
 #ifdef FLYNN_TALKIP
 		talkip_idle();	/* talkip runs in the app: process datagrams, run timers */
@@ -999,9 +1001,8 @@ main_event_loop(void)
 					g_suspended = false;
 					if (convert_clip) {
 						LoadScrap();
+						clipboard_scrap_replaced();
 					}
-					/* Another app may have copied */
-					clipboard_window_refresh();
 					if (notification_posted) {
 						NMRemove(&nm_rec);
 						notification_posted = false;

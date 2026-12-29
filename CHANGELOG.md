@@ -4,8 +4,19 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [1.13.4] - 2026-12-29
+
+The Clipboard window now follows the clipboard while it is open.
+
 ### Fixed
-- An open Clipboard window now shows the new contents after Copy, after Show Clipboard, and when Flynn comes back to the front after another application copied something. It used to keep showing whatever was on the clipboard when the window was first opened, until you closed and reopened it.
+- An open Clipboard window (Edit > Show Clipboard) shows the new contents right after Copy, after a copy in a desk accessory, and when Flynn comes back to the front after another application copied something, starting at the top left. It used to keep showing the old clipboard until you closed and reopened it.
+- Edit > Select All now really selects. The screen was highlighted, but the selection was lost at once and Copy stayed dimmed.
+- Resizing a scrolled Clipboard window keeps the text where the scroll bars say. It used to jump back to the top.
+- The Clipboard window no longer scrolls one empty line past the end.
+- With only a picture on the clipboard, the Clipboard window says "(No text on the clipboard.)" instead of "(Clipboard is empty.)". If a very large clipboard doesn't fit in memory, it says so; before, it could show garbage.
+
+### Tested
+- Snow (Mac Plus, System 6.0.8 with and without MultiFinder) and Basilisk II (System 7.6.1): copy in Flynn and in other applications, several in a row; empty, picture-only and over-4 KB clipboards; scrolling, resizing and reopening; 400 clipboard changes with the window open without losing memory.
 
 ## [1.13.3] - 2026-12-29
 

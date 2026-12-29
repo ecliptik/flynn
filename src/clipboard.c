@@ -97,9 +97,6 @@ do_copy(void)
 	ZeroScrap();
 	PutScrap(len, 'TEXT', buf);
 	DisposePtr((Ptr)buf);
-
-	/* An open Clipboard window shows the new contents */
-	clipboard_window_refresh();
 }
 
 void
@@ -170,6 +167,9 @@ do_select_all(void)
 	term_ui_sel_extend(s->terminal.active_rows - 1,
 	    s->terminal.active_cols - 1, &s->terminal);
 	term_ui_sel_finalize();
+	/* update_menus() reloads the session's saved UI state; without
+	 * this the new selection was lost and Copy stayed dimmed */
+	term_ui_save_state(&s->ui);
 	term_ui_sel_dirty_all(&s->terminal);
 
 	{
@@ -199,6 +199,7 @@ static TEHandle g_clip_te = 0L;
 static ControlHandle g_clip_vscroll = 0L;
 static ControlHandle g_clip_hscroll = 0L;
 static short g_clip_scrap_count;      /* scrapCount last shown */
+static Boolean g_clip_stale = false;  /* reload whatever the count says */
 
 static void clip_update_scroll(void);
 
@@ -286,10 +287,6 @@ clip_update_scroll(void)
 
 	if (g_clip_vscroll) {
 		n_lines = (*g_clip_te)->nLines;
-		if ((*g_clip_te)->teLength > 0 &&
-		    (*((char **)(*g_clip_te)->hText))
-		    [(*g_clip_te)->teLength - 1] != '\r')
-			n_lines++;
 		vis_lines = ((*g_clip_te)->viewRect.bottom -
 		    (*g_clip_te)->viewRect.top) /
 		    (*g_clip_te)->lineHeight;
@@ -340,7 +337,6 @@ static void
 clip_resize(void)
 {
 	Rect r, view_r, dest_r;
-	short dv, dh;
 
 	if (!g_clip_window)
 		return;
@@ -361,17 +357,21 @@ clip_resize(void)
 
 	if (g_clip_te) {
 		clip_calc_rects(&view_r, &dest_r);
-
-		dv = (*g_clip_te)->viewRect.top -
-		    (*g_clip_te)->destRect.top;
-		dh = (*g_clip_te)->viewRect.left -
-		    (*g_clip_te)->destRect.left;
-
 		(*g_clip_te)->viewRect = view_r;
 		(*g_clip_te)->destRect = dest_r;
 		TECalText(g_clip_te);
 
+		/* New scroll ranges; a value past the new end is
+		 * clamped.  Then put the text where the bars say. */
 		clip_update_scroll();
+		if (g_clip_vscroll)
+			OffsetRect(&dest_r, 0,
+			    -GetControlValue(g_clip_vscroll) *
+			    (*g_clip_te)->lineHeight);
+		if (g_clip_hscroll)
+			OffsetRect(&dest_r,
+			    -GetControlValue(g_clip_hscroll), 0);
+		(*g_clip_te)->destRect = dest_r;
 	}
 }
 
@@ -385,26 +385,40 @@ clip_load_scrap(void)
 	Handle scrap_h;
 	long scrap_len, scrap_offset;
 	Rect view_r, dest_r;
+	static char msg_empty[] = "(Clipboard is empty.)";
+	static char msg_no_text[] = "(No text on the clipboard.)";
+	static char msg_no_mem[] =
+	    "(Not enough memory to show the clipboard.)";
 
 	scrap_len = GetScrap(0L, 'TEXT', &scrap_offset);
 	if (scrap_len > 0) {
-		if (scrap_len > 4096)
-			scrap_len = 4096;
+		/* GetScrap resizes the handle to the whole scrap, which
+		 * can fail for a big one; show at most the first 4 KB */
 		scrap_h = NewHandle(0);
-		if (scrap_h) {
-			/* GetScrap resizes the handle to the whole
-			 * scrap; show at most the first 4 KB */
-			GetScrap(scrap_h, 'TEXT', &scrap_offset);
+		if (scrap_h)
+			scrap_len = GetScrap(scrap_h, 'TEXT',
+			    &scrap_offset);
+		if (scrap_h && scrap_len > 0 &&
+		    GetHandleSize(scrap_h) >= scrap_len) {
+			if (scrap_len > 4096)
+				scrap_len = 4096;
 			HLock(scrap_h);
 			TESetText(*scrap_h, scrap_len, g_clip_te);
 			HUnlock(scrap_h);
-			DisposeHandle(scrap_h);
+		} else {
+			TESetText(msg_no_mem, sizeof(msg_no_mem) - 1,
+			    g_clip_te);
 		}
-	} else {
-		TESetText("(Clipboard is empty.)", 21,
+		if (scrap_h)
+			DisposeHandle(scrap_h);
+	} else if (InfoScrap()->scrapSize > 0) {
+		TESetText(msg_no_text, sizeof(msg_no_text) - 1,
 		    g_clip_te);
+	} else {
+		TESetText(msg_empty, sizeof(msg_empty) - 1, g_clip_te);
 	}
 	g_clip_scrap_count = InfoScrap()->scrapCount;
+	g_clip_stale = false;
 
 	/* Back to the top-left: reset the TE rects and scroll bars */
 	clip_calc_rects(&view_r, &dest_r);
@@ -421,8 +435,9 @@ clip_load_scrap(void)
 
 /*
  * clipboard_window_refresh - if the Clipboard window is open and the
- * scrap changed since it was filled (a Copy here, or another app's
- * while we were suspended), show the new contents.
+ * scrap changed since it was filled, show the new contents.  The
+ * event loop calls this every pass, so it covers Copy, a desk
+ * accessory's copy, and another app's copy once we resume.
  */
 void
 clipboard_window_refresh(void)
@@ -431,13 +446,25 @@ clipboard_window_refresh(void)
 
 	if (!g_clip_window || !g_clip_te)
 		return;
-	if (InfoScrap()->scrapCount == g_clip_scrap_count)
+	if (!g_clip_stale &&
+	    InfoScrap()->scrapCount == g_clip_scrap_count)
 		return;
 
 	GetPort(&save);
 	SetPort(g_clip_window);
 	clip_load_scrap();
 	SetPort(save);
+}
+
+/*
+ * clipboard_scrap_replaced - the scrap was replaced by another app's
+ * (resume with convertClipboardFlag).  scrapCount can't tell: after
+ * LoadScrap it may have the same value as before.
+ */
+void
+clipboard_scrap_replaced(void)
+{
+	g_clip_stale = true;
 }
 
 void
